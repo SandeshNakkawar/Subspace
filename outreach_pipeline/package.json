@@ -1,0 +1,20 @@
+{
+  "name": "outreach-pipeline",
+  "version": "1.0.0",
+  "description": "Automated cold-outreach pipeline — Vocallabs SDE assignment",
+  "main": "main.js",
+  "engines": {
+    "node": ">=18.0.0"
+  },
+  "scripts": {
+    "start": "node main.js",
+    "test:stage1": "node -r dotenv/config -e \"const {findLookalikeCompanies} = require('./stages/stage1_apollo'); findLookalikeCompanies('stripe.com', 3).then(r => r.forEach(c => console.log(c.domain, c.name))).catch(console.error)\"",
+    "test:stage2": "node -r dotenv/config -e \"const {findDecisionMakers} = require('./stages/stage2_prospeo'); const {Company} = require('./models/company'); findDecisionMakers([new Company({domain:'stripe.com.in',name:'Stripe'})]).then(r => r.forEach(c => console.log(c.fullName, c.title, c.linkedinUrl, c.workEmail, c.emailVerified))).catch(console.error)\"",
+    "test:stage4": "node -r dotenv/config -e \"const {sendOutreach} = require('./stages/stage4_brevo'); const {Contact} = require('./models/contact'); sendOutreach([new Contact({firstName:'Test',fullName:'Test User',workEmail:'your-email@test.com',emailVerified:true,companyName:'TestCo',companyDomain:'testco.com'})]).then(r => console.log(r[0].emailSent, r[0].brevoMessageId)).catch(console.error)\""
+  },
+  "dependencies": {
+    "commander": "^12.0.0",
+    "dotenv": "^16.0.0",
+    "cli-table3": "^0.6.0"
+  }
+}
